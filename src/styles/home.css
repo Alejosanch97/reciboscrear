@@ -22,7 +22,7 @@
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 .rc-app {
   min-height: 100vh;
@@ -951,9 +951,6 @@
   visibility: hidden; pointer-events: none;
 }
 
-@page { margin: 0; }
-@page carta { size: letter; margin: 12mm 12mm 14mm; }
-
 /* ---------- Ticket térmico ---------- */
 .print-ticket {
   --papel-w: 58mm;   /* ancho del rollo */
@@ -999,22 +996,155 @@
 .t-atendio { font-size: 9.5px; margin-top: 3px; }
 .t-foot { text-align: center; font-size: 9.5px; margin-top: 5px; }
 
+@page { margin: 0; }
+@page carta { size: letter portrait; margin: 12mm 10mm; }
+
 @media print {
-  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+  }
 
   /* Solo se imprime el recibo / resumen: nada más de la página */
   body > *:not(.print-area) { display: none !important; }
 
   .print-area {
-    position: static; left: auto;
-    visibility: visible;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    visibility: visible !important;
+    pointer-events: none;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  /* ---------- Resumen carta ---------- */
-  .print-carta { page: carta; width: auto; }
-  .print-carta .rs-tabla tr { break-inside: avoid; }
-  .print-carta .rs-h3 { break-after: avoid; }
-  .print-carta .rs-firmas { break-inside: avoid; }
+/* ---------- Resumen carta ---------- */
+  .print-carta {
+    page: carta;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .print-carta .rs-hoja {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 9.5px;
+    line-height: 1.25;
+    box-sizing: border-box;
+  }
+
+  .print-carta .rs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    gap: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-carta .rs-marca {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .print-carta .rs-titulos { min-width: 0; flex: 1; }
+  .print-carta .rs-inst { font-size: 15px; }
+  .print-carta .rs-tit { font-size: 9.5px; }
+  .print-carta .rs-meta { flex-shrink: 0; }
+
+  .print-carta .rs-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 10px 0 4px;
+    width: 100%;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-carta .rs-kpi { padding: 6px 8px; border-radius: 7px; min-width: 0; }
+  .print-carta .rs-kpi span { font-size: 8.5px; }
+  .print-carta .rs-kpi b { font-size: 14px; margin-top: 2px; }
+  .print-carta .rs-kpi small { font-size: 8px; margin-top: 2px; }
+  .print-carta .rs-kpi-main b { font-size: 16.5px; }
+
+  .print-carta .rs-h3 {
+    margin: 10px 0 4px;
+    font-size: 9.5px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-carta .rs-tabla {
+    display: table !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 9px;
+  }
+
+  .print-carta .rs-tabla th,
+  .print-carta .rs-tabla td {
+    padding: 3px 5px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  .print-carta .rs-tabla tfoot td {
+    padding-top: 5px;
+    font-size: 9.5px;
+  }
+
+  .print-carta .rs-r {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  /* Anchos proporcionales para las 8 columnas del detalle (suman 100%) */
+  .print-carta .rs-detalle {
+    font-size: 8.5px;
+  }
+  .print-carta .rs-detalle th:nth-child(1),
+  .print-carta .rs-detalle td:nth-child(1) { width: 7%; }   /* N° */
+  .print-carta .rs-detalle th:nth-child(2),
+  .print-carta .rs-detalle td:nth-child(2) { width: 11%; }  /* Fecha */
+  .print-carta .rs-detalle th:nth-child(3),
+  .print-carta .rs-detalle td:nth-child(3) { width: 22%; }  /* Estudiante */
+  .print-carta .rs-detalle th:nth-child(4),
+  .print-carta .rs-detalle td:nth-child(4) { width: 12%; }  /* Grado */
+  .print-carta .rs-detalle th:nth-child(5),
+  .print-carta .rs-detalle td:nth-child(5) { width: 17%; }  /* Concepto */
+  .print-carta .rs-detalle th:nth-child(6),
+  .print-carta .rs-detalle td:nth-child(6) { width: 10%; }  /* Valor */
+  .print-carta .rs-detalle th:nth-child(7),
+  .print-carta .rs-detalle td:nth-child(7) { width: 9%; }   /* Usuario */
+  .print-carta .rs-detalle th:nth-child(8),
+  .print-carta .rs-detalle td:nth-child(8) { width: 12%; }  /* Estado */
+
+  .print-carta .rs-detalle th,
+  .print-carta .rs-detalle td {
+    padding: 2.5px 4px;
+  }
+
+  .print-carta .rs-tabla tr,
+  .print-carta .rs-firmas {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-carta .rs-firmas {
+    margin-top: 28px;
+    gap: 18px;
+  }
 }
