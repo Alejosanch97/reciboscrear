@@ -174,7 +174,23 @@ function App({ sesion, onSalir }) {
 				const altoMm = Math.ceil((altoPx * 25.4) / 96) + 1;
 				estilo.textContent = `@page { size: ${ANCHO_PAPEL_MM}mm ${altoMm}mm; margin: 0; }`;
 			}
+			// Detecta en qué Chrome estamos: en Caja CREAR (--kiosk-printing) imprime sin ventana
+			// y print() vuelve al instante; en el Chrome normal espera a que cierres la ventana.
+			const inicio = Date.now();
+			let abrio = false;
+			const marcar = () => {
+				abrio = true;
+			};
+			window.addEventListener("beforeprint", marcar, { once: true });
 			window.print();
+			window.removeEventListener("beforeprint", marcar);
+			if (abrio) {
+				try {
+					localStorage.setItem("rc_modo_impresion", Date.now() - inicio < 1000 ? "caja" : "ventana");
+				} catch {
+					/* modo privado */
+				}
+			}
 		}, 120);
 		return () => clearTimeout(t);
 	}, [printJob?.n]); // eslint-disable-line react-hooks/exhaustive-deps

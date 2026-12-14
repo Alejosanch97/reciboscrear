@@ -147,6 +147,54 @@ export function Analisis({ sesion, recibos, setRecibos, cargando, cargarRecibos,
 
 	const imprimirResumen = () => imprimir({ tipo: "resumen", data: datosResumen });
 
+	// ¿Este Chrome es Caja CREAR (imprime solo en la térmica, sin ventana)?
+	// Se aprende solo con el primer recibo que se imprime en este navegador.
+	const enCaja = (() => {
+		try {
+			return localStorage.getItem("rc_modo_impresion") === "caja";
+		} catch {
+			return false;
+		}
+	})();
+
+	// Descarga el resumen como archivo para abrirlo FUERA de Caja CREAR (doble clic en Descargas)
+	const descargarResumen = () => {
+		const hoja = document.querySelector(".rc-modal-hoja");
+		if (!hoja) return;
+		let css = "";
+		for (const hojaCss of document.styleSheets) {
+			try {
+				for (const regla of hojaCss.cssRules) css += regla.cssText + "\n";
+			} catch {
+				/* hoja externa (fuentes): se omite */
+			}
+		}
+		const html = `<!doctype html><html lang="es"><head><meta charset="utf-8">
+<title>Resumen ${rango.label}</title><style>${css}</style>
+<style>
+body{background:#fff;margin:0;font-family:system-ui,sans-serif}
+.print-area{position:static!important;left:auto!important;visibility:visible!important;pointer-events:auto!important}
+.rs-suelto{max-width:816px;margin:0 auto;padding:24px}
+.rs-barra{position:sticky;top:0;display:flex;gap:12px;align-items:center;justify-content:space-between;
+ padding:14px 24px;background:#fff8e6;border-bottom:1px solid #f1d58f;font-size:14px;color:#6b4b00}
+.rs-barra button{padding:10px 18px;border:none;border-radius:10px;background:#1b2a4a;color:#fff;font-weight:700;cursor:pointer}
+@media print{.rs-barra{display:none!important}.rs-suelto{padding:0;max-width:none}}
+</style></head><body>
+<div class="rs-barra"><span>En la ventana de imprimir elige tu <b>impresora grande</b> y tamaño <b>Carta</b>.</span>
+<button onclick="window.print()">Imprimir</button></div>
+<div class="print-area print-carta"><div class="rs-suelto">${hoja.innerHTML}</div></div>
+</body></html>`;
+		const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = `Resumen ${rango.label}.html`.replace(/[\\/:*?"<>|]/g, "-");
+		document.body.appendChild(a);
+		a.click();
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 10000);
+		notificar("Resumen descargado: ábrelo con doble clic desde tu carpeta Descargas");
+	};
+
 	if (!ok) {
 		return (
 			<main className="rc-main no-print">
@@ -356,12 +404,43 @@ export function Analisis({ sesion, recibos, setRecibos, cargando, cargarRecibos,
 					<div className="rc-modal-bar" onClick={(e) => e.stopPropagation()}>
 						<div>
 							<b>Resumen · {rango.label}</b>
-							<span>Se imprime en hoja carta — elige tu impresora normal en el diálogo.</span>
+							<span>Hoja carta</span>
 						</div>
 						<div className="rc-modal-btns">
 							<button className="rc-ghost" onClick={() => setVerResumen(false)}>Cerrar</button>
-							<button className="rc-primary" onClick={imprimirResumen}>⎙ Imprimir</button>
+							{enCaja ? (
+								<button className="rc-primary" onClick={descargarResumen}>⤓ Descargar para imprimir</button>
+							) : (
+								<button className="rc-primary" onClick={imprimirResumen}>⎙ Imprimir</button>
+							)}
 						</div>
+					</div>
+
+					<div
+						className={`rc-aviso-carta ${enCaja ? "is-caja" : ""}`}
+						onClick={(e) => e.stopPropagation()}
+						role="note"
+					>
+						<span className="rc-aviso-ico">{enCaja ? "!" : "⎙"}</span>
+						{enCaja ? (
+							<div>
+								<b>Estás en Caja CREAR: aquí todo se imprime en la térmica pequeña.</b>
+								<p>
+									Para imprimir el resumen en hoja carta, ábrelo desde tu <b>Chrome normal</b> (el ícono de
+									siempre) → Análisis → Resumen. O dale a <b>Descargar para imprimir</b> y abre el archivo con{" "}
+									<b>doble clic desde tu carpeta Descargas</b> (no desde la barra de descargas de Chrome).
+								</p>
+							</div>
+						) : (
+							<div>
+								<b>Recuerda: el resumen va en la impresora grande.</b>
+								<p>
+									Al dar <b>Imprimir</b>, en la ventana elige tu <b>impresora grande</b> en Destino y{" "}
+									<b>Tamaño del papel: Carta</b>. Si estás en Caja CREAR, saldría en la térmica: usa tu Chrome
+									normal.
+								</p>
+							</div>
+						)}
 					</div>
 					<div className="rc-modal-hoja" onClick={(e) => e.stopPropagation()}>
 						<ResumenCarta data={datosResumen} />

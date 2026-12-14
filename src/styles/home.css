@@ -1148,3 +1148,23 @@
     gap: 18px;
   }
 }
+
+/* =========================================================
+   AVISO: el resumen va en la impresora grande
+   ========================================================= */
+.rc-aviso-carta {
+  max-width: 816px; margin: 14px auto 0;
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px 20px; border-radius: 14px;
+  background: #f1f5ff; border: 1px solid #c9d6f5; color: var(--texto);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+}
+.rc-aviso-carta b { color: var(--tinta); font-size: 16px; }
+.rc-aviso-carta p { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--suave); }
+.rc-aviso-carta p b { font-size: 14px; }
+.rc-aviso-ico {
+  width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center;
+  border-radius: 50%; background: var(--tinta); color: #fff; font-weight: 800; font-size: 18px;
+}
+.rc-aviso-carta.is-caja { background: #fff8e6; border-color: #f1d58f; }
+.rc-aviso-carta.is-caja .rc-aviso-ico { background: #b7791f; }
